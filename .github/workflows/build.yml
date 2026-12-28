@@ -18,7 +18,9 @@ jobs:
             name: linux
           - os: windows-latest
             name: windows
-          - os: macos-latest
+          # Apple Silicon runners are often capacity-constrained; the Intel
+          # runner builds both architectures.
+          - os: macos-15-intel
             name: mac
     runs-on: ${{ matrix.os }}
     steps:
@@ -66,13 +68,14 @@ jobs:
           npx @electron/fuses read --app dist/win-unpacked/WebDock.exe
           node scripts/smoke-test.js dist/win-unpacked/WebDock.exe
 
-      - name: Smoke test (macOS, Apple Silicon build)
+      - name: Smoke test (macOS, Intel build; Apple Silicon build signature)
         if: matrix.name == 'mac'
         run: |
-          npx @electron/fuses read --app dist/mac-arm64/WebDock.app
+          npx @electron/fuses read --app dist/mac/WebDock.app
+          codesign --verify --deep --strict --verbose=2 dist/mac/WebDock.app
           codesign --verify --deep --strict --verbose=2 dist/mac-arm64/WebDock.app
-          codesign --verify --deep --strict dist/mac/WebDock.app
-          node scripts/smoke-test.js dist/mac-arm64/WebDock.app/Contents/MacOS/WebDock
+          lipo -archs dist/mac-arm64/WebDock.app/Contents/MacOS/WebDock
+          node scripts/smoke-test.js dist/mac/WebDock.app/Contents/MacOS/WebDock
 
       - uses: actions/upload-artifact@v4
         with:
