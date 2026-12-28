@@ -1,0 +1,180 @@
+# WebDock
+
+Turn any website into its own desktop app. WebDock is a self-contained Electron
+program: no account and no cloud service. One installed app manages many sites,
+and each site you add gets its own application-menu launcher, window, icon and
+**separate login storage**.
+
+This is an original app written from scratch (MIT licensed). It shares no code
+with any other product.
+
+## Install (amd64 / x86_64, Debian or Ubuntu)
+
+Download `webdock_1.1.1_amd64.deb` from the
+[latest release](https://github.com/mevinuu08/webdock/releases/latest), then:
+
+```bash
+sudo apt install ./webdock_1.1.1_amd64.deb
+```
+
+SHA-256 of `webdock_1.1.1_amd64.deb`:
+
+```
+c3af661d8314351c1edc878e65f87a969d09663ac43178ce85cc619d21be19b3
+```
+
+Then open **WebDock** from your applications menu, type a web address, and
+click **Add to shelf**. A launcher appears in your menu. Removing a site
+deletes its launcher, closes its window and clears its saved logins.
+
+apt pulls in the declared dependencies (`libgtk-3-0`, `libnss3` and so on).
+Installing over an earlier version upgrades it in place and keeps your sites.
+
+Site windows identify themselves as plain Chrome (the "WebDock" and
+"Electron" parts of the browser identity are removed), because some sites,
+such as WhatsApp Web, refuse browsers they don't recognise.
+
+## Look and feel (1.1.0)
+
+- Warm paper-and-ink palette: moss green for actions, clay for small accents.
+  Light and dark themes follow your system setting.
+- Headings and site names in **Fraunces**, a soft serif. Body text in
+  **Instrument Sans**. Both are bundled (`src/fonts/`, SIL Open Font
+  License), so nothing is loaded from the web.
+- The add form reads as a sentence: *Add* [address] *and call it* [name].
+- Sites are listed in a single column, each with its own icon on a light tile.
+  Sites without a usable icon get an earthy single-letter tile.
+- Removing a site asks for confirmation inside its row, not in a pop-up
+  window. Esc cancels.
+- Line drawings for the empty list and the "Can't reach" page.
+
+### Site icons
+
+After you add a site, WebDock fetches that site's own icon in the background.
+It downloads the page, looks for its icon links, and tries
+`/apple-touch-icon.png` and `/favicon.ico`.
+
+- The request goes only to the site you added, with no cookies, from a
+  temporary session that keeps nothing.
+- Downloads are capped (512 KB for the page, 256 KB per icon, 8 seconds each).
+- The main process never decodes the image. It only checks the file type from
+  its first bytes and, for PNGs, the width. The picture itself is drawn by the
+  sandboxed manager page.
+- PNG icons 48 px or wider are saved to `~/.config/WebDock/icons/<id>.png` and
+  used for the site's menu launcher. Other icons are shown only in the manager.
+
+## What gets installed
+
+| Path | What it is |
+|---|---|
+| `/opt/WebDock/` | The Electron app |
+| `/usr/bin/webdock` | Symlink used by the launchers |
+| `/usr/share/applications/webdock.desktop` | Menu entry for the manager window |
+| `/usr/share/icons/hicolor/512x512/apps/webdock.png` | App icon |
+| `/etc/apparmor.d/webdock` | AppArmor profile, installed only where AppArmor supports it (Ubuntu 24.04+) |
+
+Per user:
+
+- `~/.local/share/applications/webdock-<id>.desktop`: one launcher per site,
+  with `Exec=webdock --open-site=<id>`. Its `Icon=` is the site's own icon when
+  one was found, otherwise `webdock`.
+- `~/.config/WebDock/sites.json`: your list of sites.
+- `~/.config/WebDock/icons/`: saved site icons.
+- Each site uses its own session partition, `persist:site-<id>`, so cookies and
+  logins are kept separate.
+
+## Security design
+
+**Websites can't reach the app.**
+- Site windows are sandboxed and context-isolated, with Node.js turned off and
+  an empty preload. A loaded website has no bridge into WebDock, so it can't
+  install, launch or control anything.
+- Pop-ups a site opens get the same locked-down settings.
+
+**The privileged API is small and checks who's calling.**
+- Only the local manager page receives an API: four IPC calls (`listSites`,
+  `addSite`, `removeSite`, `openSite`), plus `onSitesChanged`. That one only
+  tells the page, with no data, to reload the list, for example once an icon
+  arrives.
+- Each handler first checks the caller is the manager window's main frame on
+  the manager page. Anything else gets "Not allowed".
+- The manager page is `file://` with a strict Content-Security-Policy.
+
+**The manager can't be pointed anywhere else.** It may only load its own
+page. Dragging a file onto the window, or any other navigation, is blocked, so
+no other page can ever receive the API.
+
+**Inputs are checked in the main process.**
+- Site IDs are generated with `crypto.randomBytes` and must match
+  `^[a-f0-9]{16}$` everywhere they're used, so they can't be used for path
+  traversal.
+- Web addresses must be http(s) with a real host name.
+- Control characters, including newlines, are stripped from app names before
+  they're written to a `.desktop` file, so a name can't add lines to it.
+  `Exec=` is a fixed command.
+
+**Navigation inside site windows.**
+- http(s) navigation stays in the window, so sign-in redirects (Google,
+  Microsoft, SSO, OAuth) work.
+- `file:`, dropped files and other schemes are blocked. `mailto:` links go to
+  your mail client.
+- OAuth and SSO pop-ups open as locked-down child windows.
+- "Open in new tab" links to other sites open in your real browser.
+
+**Permissions, per site.**
+- Notifications, fullscreen and copying to the clipboard are allowed.
+- Camera, microphone, location, screen sharing and MIDI ask you first. The
+  answer is remembered until WebDock closes.
+- Everything else is denied. The manager window is denied everything.
+
+**Load errors.** If a site can't be reached, its window shows a "Can't reach"
+page with a **Try again** button instead of staying blank.
+
+**Electron fuses** (set at build time):
+
+| Fuse | Setting |
+|---|---|
+| RunAsNode | off |
+| `NODE_OPTIONS` | off |
+| `--inspect` arguments | off |
+| Cookie encryption | on |
+| Load app only from `app.asar` | on |
+
+**AppArmor.** Ubuntu 24.04 and newer restrict the unprivileged user namespaces
+that Chromium's sandbox needs. The package installs a profile that grants only
+`userns` to `/opt/WebDock/webdock`. Older systems skip it.
+`/opt/WebDock/chrome-sandbox` is made setuid only on kernels without user
+namespaces.
+
+**Privacy.** No telemetry, no analytics and no remote configuration. The only
+network requests WebDock makes on its own are the icon lookups described
+above, and they go only to the sites you add.
+
+## Rebuild from source
+
+```bash
+npm install
+node scripts/make-icon.js                  # regenerate build/icon.png
+npx electron-builder --linux dir --x64     # build the amd64 app payload; also flips the fuses
+bash scripts/pack-deb.sh amd64             # assemble the .deb with dpkg-deb
+```
+
+### Build notes
+
+- **Fuses.** The fuses are flipped by `scripts/after-pack.js`, an electron-builder
+  `afterPack` hook that uses `@electron/fuses`. electron-builder 25 has no
+  built-in `electronFuses` option. The fuses are bytes inside the binary, so
+  this works whatever architecture you build on.
+- **Cross-building.** The build machine is arm64, so the amd64 package is
+  cross-built. electron-builder downloads the x64 Electron for the payload. The
+  `.deb` is then assembled with `dpkg-deb`, which works on any architecture,
+  because electron-builder's bundled `fpm` is an x86 program that won't run on
+  an arm64 machine.
+- **arm64 package.** Build the payload with `--arm64` instead of `--x64`, then
+  run `scripts/pack-deb.sh arm64`.
+
+## Also in this repo
+
+[`docs/webcatalog-85.4.1-deep-dive.md`](docs/webcatalog-85.4.1-deep-dive.md):
+an independent static analysis of another web-app manager, written while
+designing WebDock. WebDock shares no code with it.

@@ -1,0 +1,116 @@
+@font-face {
+  font-family: "Fraunces";
+  src: url("fonts/fraunces.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --paper: #f2ebdf;
+  --ink: #2b251f;
+  --ink-soft: #574c41;
+  --muted: #84776a;
+  --moss: #4b6a43;
+  --moss-deep: #3b5535;
+  --clay: #b3643b;
+  --on-moss: #f8f4ea;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1c1915;
+    --ink: #eee5d6;
+    --ink-soft: #cbbfad;
+    --muted: #9d8f7d;
+    --moss: #93b283;
+    --moss-deep: #a9c49a;
+    --clay: #d5895f;
+    --on-moss: #1c1915;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.55 "Instrument Sans", "Segoe UI", Ubuntu, system-ui, sans-serif;
+}
+
+main {
+  max-width: 440px;
+  padding: 28px;
+  text-align: center;
+}
+
+.unplug {
+  width: 92px;
+  height: 92px;
+  margin-bottom: 4px;
+}
+
+.unplug path {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.unplug .spark {
+  stroke: var(--clay);
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 27px;
+  font-weight: 450;
+  letter-spacing: -0.015em;
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 48;
+}
+
+p {
+  margin: 0 0 6px;
+  color: var(--ink-soft);
+}
+
+.code {
+  margin: 10px 0 22px;
+  font-family: ui-monospace, "DejaVu Sans Mono", monospace;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.button {
+  display: inline-block;
+  padding: 10px 22px;
+  font-weight: 600;
+  color: var(--on-moss);
+  background: var(--moss);
+  text-decoration: none;
+  border-radius: 999px;
+}
+
+.button:hover {
+  background: var(--moss-deep);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 3px;
+}

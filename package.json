@@ -1,0 +1,47 @@
+{
+  "name": "webdock",
+  "productName": "WebDock",
+  "version": "1.1.1",
+  "description": "Turn websites into desktop apps",
+  "license": "MIT",
+  "homepage": "https://webdock.example.invalid",
+  "author": {
+    "name": "WebDock",
+    "email": "webdock@example.invalid"
+  },
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --linux deb"
+  },
+  "devDependencies": {
+    "@electron/fuses": "^1.8.0",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.webdock.app",
+    "productName": "WebDock",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "linux": {
+      "target": [
+        "deb"
+      ],
+      "category": "Network",
+      "icon": "build/icon.png",
+      "maintainer": "WebDock <webdock@example.invalid>",
+      "synopsis": "Turn websites into desktop apps"
+    },
+    "afterPack": "scripts/after-pack.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mevinuu08/webdock.git"
+  }
+}
