@@ -8,6 +8,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('webdock', {
+  // 'linux', 'win32' or 'darwin': only used to word the page for this OS.
+  platform: process.platform,
   listSites: () => ipcRenderer.invoke('sites:list'),
   addSite: (name, url) => ipcRenderer.invoke('sites:add', { name, url }),
   removeSite: (id) => ipcRenderer.invoke('sites:remove', id),

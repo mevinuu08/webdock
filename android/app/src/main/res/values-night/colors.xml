@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#1C1915</color>
+    <color name="sheet">#25211B</color>
+    <color name="ink">#EEE5D6</color>
+    <color name="ink_soft">#CBBFAD</color>
+    <color name="muted">#9D8F7D</color>
+    <color name="line">#3B352C</color>
+    <color name="moss">#93B283</color>
+    <color name="on_moss">#1C1915</color>
+    <color name="clay">#D5895F</color>
+    <color name="rust">#E08B78</color>
+</resources>

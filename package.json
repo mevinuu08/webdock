@@ -1,10 +1,10 @@
 {
   "name": "webdock",
   "productName": "WebDock",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Turn websites into desktop apps",
   "license": "MIT",
-  "homepage": "https://webdock.example.invalid",
+  "homepage": "https://github.com/mevinuu08/webdock",
   "author": {
     "name": "WebDock",
     "email": "webdock@example.invalid"
@@ -12,7 +12,9 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --linux deb"
+    "dist:linux": "electron-builder --linux dir --x64 && bash scripts/pack-deb.sh amd64",
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:mac": "electron-builder --mac dmg --x64 --arm64"
   },
   "devDependencies": {
     "@electron/fuses": "^1.8.0",
@@ -38,7 +40,47 @@
       "maintainer": "WebDock <webdock@example.invalid>",
       "synopsis": "Turn websites into desktop apps"
     },
-    "afterPack": "scripts/after-pack.js"
+    "afterPack": "scripts/after-pack.js",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "WebDock-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "WebDock",
+      "include": "build/installer.nsh"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "artifactName": "WebDock-${version}-mac-${arch}.${ext}",
+      "extendInfo": {
+        "NSCameraUsageDescription": "A site you added in WebDock wants to use the camera.",
+        "NSMicrophoneUsageDescription": "A site you added in WebDock wants to use the microphone."
+      }
+    },
+    "dmg": {
+      "artifactName": "WebDock-${version}-mac-${arch}.${ext}"
+    }
   },
   "repository": {
     "type": "git",

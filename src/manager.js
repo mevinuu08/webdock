@@ -14,6 +14,15 @@ const addButton = form.querySelector('button[type="submit"]');
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+// Where a site's launcher lives on each OS.
+const PLACE = {
+  win32: { intro: 'its own Start menu shortcut', empty: 'in your Start menu', remove: 'Its shortcut goes' },
+  darwin: { intro: "a spot in WebDock's Dock menu", empty: "in WebDock's Dock menu", remove: 'It leaves the Dock menu' },
+  linux: { intro: 'its own place in your apps menu', empty: 'in your apps menu', remove: 'Its launcher goes' },
+}[window.webdock.platform] || { intro: 'its own place in your apps menu', empty: 'in your apps menu', remove: 'Its launcher goes' };
+document.getElementById('intro-place').textContent = PLACE.intro;
+document.getElementById('empty-place').textContent = PLACE.empty;
+
 // Earthy tones for sites that have no icon of their own.
 const EARTH = ['#6f8556', '#b3643b', '#8c6a3f', '#5d7880', '#86596a', '#9c7c34', '#4b6a43', '#a0553f'];
 
@@ -137,7 +146,7 @@ function confirmRemoval(li, site, trigger) {
   text.className = 'confirm-text';
   const strong = document.createElement('strong');
   strong.textContent = site.name;
-  text.append('Remove ', strong, '? Its launcher goes, and it gets signed out.');
+  text.append('Remove ', strong, `? ${PLACE.remove}, and it gets signed out.`);
   meta.append(text);
 
   const restore = () => {

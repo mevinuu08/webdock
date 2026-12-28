@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, shell, session, nativeImage, nativeTheme, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, session, nativeImage, nativeTheme, dialog, Menu } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
@@ -115,7 +115,7 @@ function normalizeUrl(value) {
 
 function cleanName(value) {
   // Strip control characters (incl. newlines) so a name can never add lines
-  // to a .desktop file.
+  // to a .desktop file or a Windows shortcut name.
   // eslint-disable-next-line no-control-regex
   return String(value || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 80);
 }
@@ -299,9 +299,24 @@ function openSiteWindow(site) {
     title: site.name,
     backgroundColor: '#ffffff',
     autoHideMenuBar: true,
-    icon: appIcon(),
+    icon: siteWindowIcon(site),
     webPreferences: siteWebPreferences(ses),
   });
+
+  // Windows: group this window under its own taskbar button, matching the
+  // Start-menu shortcut, instead of under WebDock's.
+  if (process.platform === 'win32') {
+    win.setAppDetails({
+      appId: `io.webdock.app.site.${site.id}`,
+      appIconPath: site.iconFile && fs.existsSync(path.join(ICON_DIR, `${site.id}.ico`))
+        ? path.join(ICON_DIR, `${site.id}.ico`)
+        : process.execPath,
+      relaunchCommand: app.isPackaged
+        ? `"${process.execPath}" --open-site=${site.id}`
+        : `"${process.execPath}" "${app.getAppPath()}" --open-site=${site.id}`,
+      relaunchDisplayName: site.name,
+    });
+  }
 
   applySiteNavigationRules(win, site);
 
@@ -373,6 +388,15 @@ function createManagerWindow() {
   return managerWindow;
 }
 
+// The site's own icon for its window, when a PNG was saved for it.
+function siteWindowIcon(site) {
+  if (site.iconFile && fs.existsSync(iconPath(site.id))) {
+    const img = nativeImage.createFromPath(iconPath(site.id));
+    if (!img.isEmpty()) return img;
+  }
+  return appIcon();
+}
+
 let iconCache;
 function appIcon() {
   if (iconCache === undefined) {
@@ -383,8 +407,12 @@ function appIcon() {
 }
 
 // ---------------------------------------------------------------------------
-// .desktop launcher files
+// Launchers: a .desktop file on Linux, a Start-menu shortcut on Windows, and
+// an entry in WebDock's Dock menu on macOS (see updateDockMenu below).
 // ---------------------------------------------------------------------------
+
+const IS_WIN = process.platform === 'win32';
+const IS_MAC = process.platform === 'darwin';
 
 function applicationsDir() {
   const base = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
@@ -418,7 +446,7 @@ function launcherExec(id) {
   return `${quote(process.execPath)} ${quote(app.getAppPath())} --open-site=${id}`;
 }
 
-async function writeLauncher(site) {
+async function writeLinuxLauncher(site) {
   await fsp.mkdir(applicationsDir(), { recursive: true });
   const entry =
     '[Desktop Entry]\n' +
@@ -435,8 +463,120 @@ async function writeLauncher(site) {
   return file;
 }
 
+// --- Windows ---------------------------------------------------------------
+
+function startMenuDir() {
+  return path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'WebDock');
+}
+
+function siteAppUserModelId(id) {
+  return `io.webdock.app.site.${requireId(id)}`;
+}
+
+// A file name Windows accepts: no reserved characters, no trailing dot/space.
+function windowsFileName(name) {
+  const cleaned = String(name).replace(/[<>:"/\\|?*]/g, ' ').replace(/[. ]+$/, '').trim().slice(0, 80);
+  return /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(cleaned) || !cleaned ? 'Site' : cleaned;
+}
+
+// Wrap a PNG in an .ico container (Windows Vista+ reads PNG-compressed icons).
+function writeIcoFromPng(pngFile, icoFile) {
+  const png = fs.readFileSync(pngFile);
+  const width = png.readUInt32BE(16);
+  const height = png.readUInt32BE(20);
+  const header = Buffer.alloc(22);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2); // type: icon
+  header.writeUInt16LE(1, 4); // one image
+  header.writeUInt8(width >= 256 ? 0 : width, 6);
+  header.writeUInt8(height >= 256 ? 0 : height, 7);
+  header.writeUInt16LE(1, 10); // colour planes
+  header.writeUInt16LE(32, 12); // bits per pixel
+  header.writeUInt32LE(png.length, 14);
+  header.writeUInt32LE(22, 18); // image data offset
+  fs.writeFileSync(icoFile, Buffer.concat([header, png]));
+  return icoFile;
+}
+
+function windowsShortcutIcon(site) {
+  if (site.iconFile && fs.existsSync(iconPath(site.id))) {
+    try {
+      return writeIcoFromPng(iconPath(site.id), path.join(ICON_DIR, `${site.id}.ico`));
+    } catch (err) {
+      console.error('Could not convert icon:', err);
+    }
+  }
+  return process.execPath; // WebDock's own icon
+}
+
+// Our shortcuts are found by their arguments, so renames or clashes in the
+// file name never confuse which site a shortcut belongs to.
+function findWindowsShortcuts(id) {
+  const dir = startMenuDir();
+  let names;
+  try {
+    names = fs.readdirSync(dir).filter((n) => n.toLowerCase().endsWith('.lnk'));
+  } catch {
+    return [];
+  }
+  return names
+    .map((n) => path.join(dir, n))
+    .filter((file) => {
+      try {
+        return shell.readShortcutLink(file).args.includes(`--open-site=${id}`);
+      } catch {
+        return false;
+      }
+    });
+}
+
+async function writeWindowsShortcut(site) {
+  const dir = startMenuDir();
+  await fsp.mkdir(dir, { recursive: true });
+  let file = findWindowsShortcuts(site.id)[0];
+  if (!file) {
+    const base = windowsFileName(site.name);
+    file = path.join(dir, `${base}.lnk`);
+    for (let n = 2; fs.existsSync(file); n++) file = path.join(dir, `${base} (${n}).lnk`);
+  }
+  const args = app.isPackaged ? `--open-site=${site.id}` : `"${app.getAppPath()}" --open-site=${site.id}`;
+  const ok = shell.writeShortcutLink(file, fs.existsSync(file) ? 'replace' : 'create', {
+    target: process.execPath,
+    args,
+    description: `${site.name} (WebDock)`,
+    icon: windowsShortcutIcon(site),
+    iconIndex: 0,
+    appUserModelId: siteAppUserModelId(site.id),
+  });
+  if (!ok) throw new Error('Windows refused to create the shortcut.');
+  return file;
+}
+
+// --- Dispatch --------------------------------------------------------------
+
+async function writeLauncher(site) {
+  if (IS_MAC) return updateDockMenu();
+  if (IS_WIN) return writeWindowsShortcut(site);
+  return writeLinuxLauncher(site);
+}
+
 async function removeLauncher(id) {
+  if (IS_MAC) return updateDockMenu();
+  if (IS_WIN) {
+    for (const file of findWindowsShortcuts(id)) await fsp.rm(file, { force: true });
+    await fsp.rm(path.join(ICON_DIR, `${requireId(id)}.ico`), { force: true });
+    return;
+  }
   await fsp.rm(launcherPath(id), { force: true });
+}
+
+// macOS: every site is one click away from WebDock's Dock icon.
+function updateDockMenu() {
+  if (!IS_MAC || !app.dock) return;
+  const items = loadSites().map((site) => ({ label: site.name, click: () => openSiteWindow(site) }));
+  if (items.length) items.push({ type: 'separator' });
+  items.push({ label: 'Manage sites…', click: () => createManagerWindow() });
+  app.dock.setMenu(Menu.buildFromTemplate(items));
 }
 
 // ---------------------------------------------------------------------------
@@ -604,6 +744,7 @@ if (!gotLock) {
     session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
     session.defaultSession.setPermissionCheckHandler(() => false);
     registerIpc();
+    updateDockMenu();
     routeStartup(process.argv);
 
     app.on('activate', () => {
