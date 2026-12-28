@@ -111,9 +111,11 @@ jobs:
 
       - name: Check the APK
         run: |
-          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$bt/apksigner" verify --print-certs out/*.apk | grep -E "Signer #1 certificate (DN|SHA-256)"
-          "$bt/aapt2" dump badging out/*.apk | grep -E "^package:|sdkVersion|targetSdkVersion|uses-permission:"
+          set -x
+          ls "$ANDROID_HOME/build-tools"
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/[0-9]* | grep -v -- '-rc' | sort -V | tail -1)
+          "$bt/apksigner" verify --verbose --print-certs out/*.apk
+          "$bt/aapt2" dump badging out/*.apk | head -20
 
       - uses: actions/upload-artifact@v4
         with:

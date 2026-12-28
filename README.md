@@ -2,10 +2,11 @@
 
 <h1 align="center">WebDock</h1>
 
-Turn any website into its own desktop app. WebDock is a self-contained Electron
-program: no account and no cloud service. One installed app manages many sites,
-and each site you add gets its own application-menu launcher, window, icon and
-**separate login storage**.
+Turn any website into its own app, on Linux, Windows, macOS and Android. No
+account and no cloud service. One installed app manages many sites, and each
+site you add gets its own launcher, window, icon and **separate login
+storage**. The desktop version is an Electron program; the Android version is
+a small native app built on the same idea.
 
 This is an original app written from scratch (MIT licensed). It shares no code
 with any other product.
@@ -21,29 +22,65 @@ with any other product.
   <img src="docs/screenshots/empty.png" width="49%" alt="The empty list, with a small line drawing of a plant">
 </p>
 
-## Install (amd64 / x86_64, Debian or Ubuntu)
+## Download
 
-Download `webdock_1.1.1_amd64.deb` from the
-[latest release](https://github.com/mevinuu08/webdock/releases/latest), then:
+Get the file for your system from the
+[latest release](https://github.com/mevinuu08/webdock/releases/latest).
+`SHA256SUMS.txt` in the same release lists each file's checksum.
+
+| System | File | Each site gets |
+|---|---|---|
+| Linux (Debian, Ubuntu; x86-64) | `webdock_<version>_amd64.deb` | a launcher in your apps menu |
+| Windows 10/11 (x64) | `WebDock-Setup-<version>-x64.exe` | a Start-menu shortcut and its own taskbar button |
+| macOS, Apple Silicon | `WebDock-<version>-mac-arm64.dmg` | an entry in WebDock's Dock menu |
+| macOS, Intel | `WebDock-<version>-mac-x64.dmg` | an entry in WebDock's Dock menu |
+| Android 8+ | `WebDock-<version>-android.apk` | an optional home-screen icon and its own Recents card |
+
+Then open **WebDock**, type a web address, and tap or click **Add to shelf**.
+Removing a site deletes its launcher, closes it and clears its saved logins.
+Installing a newer version over an older one keeps your sites.
+
+### Linux
 
 ```bash
-sudo apt install ./webdock_1.1.1_amd64.deb
+sudo apt install ./webdock_<version>_amd64.deb
 ```
-
-SHA-256 of `webdock_1.1.1_amd64.deb`:
-
-```
-c3af661d8314351c1edc878e65f87a969d09663ac43178ce85cc619d21be19b3
-```
-
-Then open **WebDock** from your applications menu, type a web address, and
-click **Add to shelf**. A launcher appears in your menu. Removing a site
-deletes its launcher, closes its window and clears its saved logins.
 
 apt pulls in the declared dependencies (`libgtk-3-0`, `libnss3` and so on).
-Installing over an earlier version upgrades it in place and keeps your sites.
 
-Site windows identify themselves as plain Chrome (the "WebDock" and
+### Windows
+
+Run the installer. It installs for your user only, with no admin prompt.
+The installer isn't signed with a paid code-signing certificate, so Windows
+SmartScreen may say it "protected your PC": click **More info**, then
+**Run anyway**. Uninstalling removes the per-site shortcuts too.
+
+### macOS
+
+Open the `.dmg` and drag WebDock to Applications. The app is ad-hoc signed,
+not signed by an Apple developer account, so the first time macOS will refuse
+to open it. Go to **System Settings → Privacy & Security**, scroll down, and
+click **Open Anyway** next to WebDock. Right-click WebDock in the Dock to open
+any of your sites.
+
+### Android
+
+Open the `.apk` on your phone and allow installing from that app when Android
+asks. The Android version is a small native app, not Electron:
+
+- Each site opens full screen with its own sign-in storage (needs Android
+  System WebView 114 or newer, which current phones have; older ones share
+  one storage between sites).
+- **Add to home screen** in a site's ⋮ menu pins it with the site's own icon.
+- Sites only get the camera or microphone after you say yes, and never your
+  location.
+- **Desktop version** asks a site for its computer layout. It's ticked
+  automatically for WhatsApp Web, which refuses phone browsers.
+- Websites can't show notifications: Android's WebView doesn't support them.
+
+### Browser identity
+
+Desktop site windows identify themselves as plain Chrome (the "WebDock" and
 "Electron" parts of the browser identity are removed), because some sites,
 such as WhatsApp Web, refuse browsers they don't recognise.
 
@@ -76,7 +113,11 @@ It downloads the page, looks for its icon links, and tries
 - PNG icons 48 px or wider are saved to `~/.config/WebDock/icons/<id>.png` and
   used for the site's menu launcher. Other icons are shown only in the manager.
 
-## What gets installed
+## What gets installed (Linux)
+
+On Windows the per-site shortcuts are in your Start menu under *WebDock*,
+and your data is in `%APPDATA%\WebDock`. On macOS it's in
+`~/Library/Application Support/WebDock`.
 
 | Path | What it is |
 |---|---|
@@ -165,12 +206,26 @@ above, and they go only to the sites you add.
 
 ## Rebuild from source
 
+Every tagged version is built by [GitHub Actions](.github/workflows/build.yml)
+on Linux, Windows and macOS runners. Each desktop build is started once and
+checked over the DevTools protocol, to confirm the manager window loads from
+`app.asar`. To build yourself:
+
 ```bash
 npm install
-node scripts/make-icon.js                  # regenerate build/icon.png
-npx electron-builder --linux dir --x64     # build the amd64 app payload; also flips the fuses
-bash scripts/pack-deb.sh amd64             # assemble the .deb with dpkg-deb
+npm run dist:linux     # .deb (amd64); on any OS with dpkg-deb and fakeroot
+npm run dist:win       # Windows installer; run on Windows
+npm run dist:mac       # macOS .dmg files; run on a Mac
 ```
+
+Android (needs JDK 17, the Android SDK and Gradle 8.10):
+
+```bash
+gradle -p android assembleRelease
+```
+
+Release builds are signed only when `WEBDOCK_KEYSTORE` and
+`WEBDOCK_KEYSTORE_PASSWORD` are set; otherwise the APK is unsigned.
 
 ### Build notes
 
@@ -185,6 +240,11 @@ bash scripts/pack-deb.sh amd64             # assemble the .deb with dpkg-deb
   an arm64 machine.
 - **arm64 package.** Build the payload with `--arm64` instead of `--x64`, then
   run `scripts/pack-deb.sh arm64`.
+- **macOS signing.** With no Apple certificate, `after-pack.js` re-signs the
+  app ad hoc after flipping the fuses; Apple Silicon won't run unsigned code.
+- **Asar integrity.** On Windows and macOS electron-builder embeds the
+  `app.asar` hash, and the `EmbeddedAsarIntegrityValidation` fuse makes
+  Electron check it at startup.
 
 ## Also in this repo
 

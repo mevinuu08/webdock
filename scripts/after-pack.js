@@ -14,7 +14,7 @@ module.exports = async function afterPack(context) {
   const exe = isMac
     ? path.join(appOutDir, `${packager.appInfo.productFilename}.app`)
     : electronPlatformName === 'win32'
-      ? path.join(appOutDir, `${packager.executableName}.exe`)
+      ? path.join(appOutDir, `${packager.appInfo.productFilename}.exe`)
       : path.join(appOutDir, packager.executableName);
 
   await flipFuses(exe, {

@@ -20,7 +20,8 @@ async function main() {
     await wait(1000);
     try {
       pages = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
-      if (pages.some((p) => p.url.includes('manager.html'))) break;
+      // Wait until the page has finished loading and set its own title.
+      if (pages.some((p) => p.url.includes('manager.html') && p.title === 'WebDock')) break;
     } catch { /* not up yet */ }
   }
   child.kill();
