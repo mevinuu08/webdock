@@ -1,4 +1,6 @@
-# WebDock
+<p align="center"><img src="build/icon.png" width="96" alt="WebDock icon"></p>
+
+<h1 align="center">WebDock</h1>
 
 Turn any website into its own desktop app. WebDock is a self-contained Electron
 program: no account and no cloud service. One installed app manages many sites,
@@ -7,6 +9,17 @@ and each site you add gets its own application-menu launcher, window, icon and
 
 This is an original app written from scratch (MIT licensed). It shares no code
 with any other product.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/light.png" width="49%" alt="WebDock manager window in the light theme, listing six sites with their own icons">
+  <img src="docs/screenshots/dark.png" width="49%" alt="The same window in the dark theme">
+</p>
+<p align="center">
+  <img src="docs/screenshots/remove.png" width="49%" alt="Removing a site asks for confirmation inside its row">
+  <img src="docs/screenshots/empty.png" width="49%" alt="The empty list, with a small line drawing of a plant">
+</p>
 
 ## Install (amd64 / x86_64, Debian or Ubuntu)
 
