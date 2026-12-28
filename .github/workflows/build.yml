@@ -43,9 +43,8 @@ jobs:
         if: matrix.name == 'windows'
         run: |
           npx electron-builder --win nsis --x64 --publish never
-          mkdir out
-          copy dist\*.exe out\
-        shell: cmd
+          mkdir out && cp dist/*.exe out/
+        shell: bash
 
       - name: Build (macOS disk images)
         if: matrix.name == 'mac'
