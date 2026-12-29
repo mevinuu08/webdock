@@ -284,3 +284,5 @@ Release builds are signed only when `WEBDOCK_KEYSTORE` and
 [`docs/webcatalog-85.4.1-deep-dive.md`](docs/webcatalog-85.4.1-deep-dive.md):
 an independent static analysis of another web-app manager, written while
 designing WebDock. WebDock shares no code with it.
+
+[Back to top](#readme)
