@@ -3,7 +3,8 @@
 <h1 align="center">WebDock</h1>
 
 <p align="center"><em>Turn any website into an app you keep close.</em><br>
-WhatsApp, Gmail, Notion, your team wiki: each one gets its own window, icon and separate sign-in.</p>
+WhatsApp, Gmail, Notion, your team wiki: each one gets its own window, icon and separate sign-in.<br>
+A free, open-source <strong>WebCatalog alternative</strong> for Windows, macOS, Linux and Android.</p>
 
 <p align="center">
   <a href="https://mevinuu08.github.io/webdock/"><img alt="Download WebDock" src="https://img.shields.io/badge/Download-WebDock-4b6a43?style=for-the-badge"></a>
