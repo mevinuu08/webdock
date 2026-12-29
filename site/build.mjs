@@ -50,7 +50,7 @@ html = html.replace(/\{\{(\w+)\}\}/g, (m, key) => {
 });
 await writeFile(join(out, 'index.html'), html);
 
-for (const file of ['style.css', 'app.js', 'og.png']) await cp(join(root, 'site', file), join(out, file));
+for (const file of ['style.css', 'app.js', 'og.png', 'googleaadc944b07c08f66.html']) await cp(join(root, 'site', file), join(out, file));
 await cp(join(root, 'build/icon.png'), join(out, 'icon.png'));
 await cp(join(root, 'docs/screenshots'), join(out, 'screenshots'), { recursive: true });
 await mkdir(join(out, 'fonts'));
