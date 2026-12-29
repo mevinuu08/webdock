@@ -131,6 +131,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
 
@@ -150,3 +151,8 @@ jobs:
           notes=../.github/release-notes/${TAG}.md
           [ -f "$notes" ] || notes=/dev/null
           gh release create "$TAG" * --title "WebDock ${TAG#v}" --notes-file "$notes"
+
+      - name: Update the website's download links
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY"

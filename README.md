@@ -1,30 +1,63 @@
-<p align="center"><img src="build/icon.png" width="96" alt="WebDock icon"></p>
+<p align="center"><img src="build/icon.png" width="104" alt=""></p>
 
 <h1 align="center">WebDock</h1>
 
-Turn any website into its own app, on Linux, Windows, macOS and Android. No
-account and no cloud service. One installed app manages many sites, and each
-site you add gets its own launcher, window, icon and **separate login
-storage**. The desktop version is an Electron program; the Android version is
-a small native app built on the same idea.
-
-This is an original app written from scratch (MIT licensed). It shares no code
-with any other product.
-
-## Screenshots
+<p align="center"><em>Turn any website into an app you keep close.</em><br>
+WhatsApp, Gmail, Notion, your team wiki: each one gets its own window, icon and separate sign-in.</p>
 
 <p align="center">
-  <img src="docs/screenshots/light.png" width="49%" alt="WebDock manager window in the light theme, listing six sites with their own icons">
-  <img src="docs/screenshots/dark.png" width="49%" alt="The same window in the dark theme">
+  <a href="https://mevinuu08.github.io/webdock/"><img alt="Download WebDock" src="https://img.shields.io/badge/Download-WebDock-4b6a43?style=for-the-badge"></a>
 </p>
+
+<p align="center">
+  <a href="https://github.com/mevinuu08/webdock/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/mevinuu08/webdock?color=4b6a43&label=release"></a>
+  <a href="https://github.com/mevinuu08/webdock/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/mevinuu08/webdock/total?color=b3643b"></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20Android-84776a">
+  <a href="https://github.com/mevinuu08/webdock/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/mevinuu08/webdock/build.yml?label=build"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/github/license/mevinuu08/webdock?color=84776a"></a>
+</p>
+
+<p align="center">
+  <a href="https://mevinuu08.github.io/webdock/"><strong>Website</strong></a> ·
+  <a href="#download">Download</a> ·
+  <a href="#security-design">Security design</a> ·
+  <a href="https://github.com/mevinuu08/webdock/issues/new">Report a problem</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark.png">
+    <img src="docs/screenshots/light.png" width="720" alt="The WebDock window, listing six sites (Wikipedia, GitHub, WhatsApp, Notion, Proton Mail and Figma), each with its own icon and an Open button">
+  </picture>
+</p>
+
+## Why WebDock
+
+- **Its own window and icon.** Every site opens like a real app, with the
+  site's own icon in your Start menu, apps menu, Dock or home screen.
+- **Separate sign-ins.** Each site keeps its own cookies and storage, so two
+  accounts never mix, and removing a site signs it out completely.
+- **Locked down.** Websites run sandboxed with no way into the app. Camera and
+  microphone only after you say yes. No account, no server, no tracking.
+- **Calm design.** Paper and ink, moss and clay, a soft serif; light and dark
+  follow your system.
+
+WebDock is an original app written from scratch (MIT licensed) and shares no
+code with any other product. The desktop version is built on Electron; the
+Android version is a small native app with the same idea.
+
+<details>
+<summary><strong>More screenshots</strong></summary>
 <p align="center">
   <img src="docs/screenshots/remove.png" width="49%" alt="Removing a site asks for confirmation inside its row">
   <img src="docs/screenshots/empty.png" width="49%" alt="The empty list, with a small line drawing of a plant">
 </p>
+</details>
 
 ## Download
 
-Get the file for your system from the
+The easiest way is the [WebDock website](https://mevinuu08.github.io/webdock/),
+which picks the right file for your system. Or take it from the
 [latest release](https://github.com/mevinuu08/webdock/releases/latest).
 `SHA256SUMS.txt` in the same release lists each file's checksum.
 

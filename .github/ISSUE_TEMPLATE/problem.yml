@@ -1,0 +1,28 @@
+name: Something isn't working
+description: Tell us what went wrong, and we'll try to fix it.
+labels: [bug]
+body:
+  - type: dropdown
+    id: system
+    attributes:
+      label: Which system?
+      options: [Windows, macOS (Apple Silicon), macOS (Intel), Linux, Android]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: WebDock version
+      placeholder: "1.2.0"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? Screenshots help.
+    validations:
+      required: true
+  - type: input
+    id: site
+    attributes:
+      label: Which website, if it's about one?
+      placeholder: web.whatsapp.com

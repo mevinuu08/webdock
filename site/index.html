@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>WebDock: turn any website into its own app</title>
+    <meta
+      name="description"
+      content="WebDock turns websites like WhatsApp, Gmail and Notion into their own apps, each with its own window, icon and separate sign-in. Free and open source for Windows, macOS, Linux and Android."
+    />
+    <link rel="canonical" href="https://mevinuu08.github.io/webdock/" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2ebdf" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1915" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="WebDock" />
+    <meta property="og:title" content="WebDock: turn any website into its own app" />
+    <meta property="og:description" content="Each site gets its own window, icon and separate sign-in. Free for Windows, macOS, Linux and Android." />
+    <meta property="og:url" content="https://mevinuu08.github.io/webdock/" />
+    <meta property="og:image" content="https://mevinuu08.github.io/webdock/og.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="WebDock: sites you keep close" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/png" sizes="512x512" href="icon.png" />
+    <link rel="apple-touch-icon" href="icon.png" />
+    <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "WebDock",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows, macOS, Linux, Android",
+        "description": "Turn any website into its own app, with its own window, icon and separate sign-in.",
+        "url": "https://mevinuu08.github.io/webdock/",
+        "downloadUrl": "https://github.com/mevinuu08/webdock/releases/latest",
+        "softwareVersion": "{{version}}",
+        "license": "https://opensource.org/licenses/MIT",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top">
+      <div class="wrap top-inner">
+        <a class="wordmark" href="./" aria-label="WebDock home">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path class="mark-body" d="M4.6 9.4c.1-2.9 2-4.6 4.9-4.8 4.6-.3 9.2-.3 13.8 0 2.9.2 4.6 2 4.8 4.8.2 4.4.2 8.8 0 13.2-.2 2.9-2 4.7-4.9 4.9-4.6.2-9.1.2-13.7 0-2.9-.2-4.7-2-4.9-4.9-.2-4.4-.2-8.8 0-13.2Z" />
+            <path class="mark-window" d="M9 11.6c4.7-.2 9.3-.2 14 0 .3 3.4.3 6.7 0 10.1-4.7.3-9.3.3-14 0-.3-3.4-.3-6.7 0-10.1Z" />
+            <circle class="mark-dot" cx="10.6" cy="8.4" r="1.15" />
+          </svg>
+          WebDock
+        </a>
+        <nav aria-label="Main">
+          <a href="#features">Features</a>
+          <a href="#download">Download</a>
+          <a href="https://github.com/mevinuu08/webdock">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap">
+        <div class="hero-text">
+          <p class="eyebrow">Free &amp; open source · v{{version}}</p>
+          <h1>Turn any website into an app <em>you keep close</em></h1>
+          <p class="lede">
+            WhatsApp, Gmail, Notion, your team wiki: each one gets its own window, its own icon
+            and its own sign-in, apart from your browser and from each other.
+          </p>
+
+          <div class="cta" id="cta">
+            <a class="button primary" id="primary-download" href="#download">
+              <span class="button-label" id="primary-label">Download WebDock</span>
+              <span class="button-meta" id="primary-meta">Windows · macOS · Linux · Android</span>
+            </a>
+            <p class="cta-alt" id="cta-alt">
+              <a href="#download">All downloads</a>
+            </p>
+          </div>
+        </div>
+
+        <figure class="hero-shot">
+          <div class="frame">
+            <picture>
+              <source srcset="screenshots/dark.png" media="(prefers-color-scheme: dark)" />
+              <img
+                src="screenshots/light.png"
+                width="900"
+                height="820"
+                alt="The WebDock window, listing six sites (Wikipedia, GitHub, WhatsApp, Notion, Proton Mail and Figma), each with its own icon and an Open button."
+                fetchpriority="high"
+              />
+            </picture>
+          </div>
+        </figure>
+      </section>
+
+      <section class="features wrap" id="features" aria-labelledby="features-title">
+        <h2 id="features-title">Small app, quietly careful</h2>
+        <ul class="feature-grid">
+          <li>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8.5 14c.2-3.3 2.2-5.2 5.4-5.4 6.8-.4 13.5-.4 20.3 0 3.2.2 5.2 2.1 5.4 5.4.3 6.7.3 13.4 0 20.1-.2 3.2-2.2 5.2-5.4 5.4-6.8.4-13.5.4-20.3 0-3.2-.2-5.2-2.2-5.4-5.4-.3-6.7-.3-13.4 0-20.1Z"/><path d="M9 17.5c10-.5 20-.5 30 0"/><path class="accent" d="M13.5 13.2h.1M17.5 13.2h.1"/></svg>
+            <h3>Its own window and icon</h3>
+            <p>Every site opens like a real app, with the site's own icon in your Start menu, apps menu, Dock or home screen.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15.5 21.5c-.3-4.9 3.6-8.9 8.5-8.9s8.8 4 8.5 8.9"/><path d="M11.8 21.9c8.1-.6 16.2-.6 24.4 0 .6 5.4.6 10.8 0 16.2-8.1.6-16.3.6-24.4 0-.6-5.4-.6-10.8 0-16.2Z"/><path class="accent" d="M24 28.2c-.2 1.6-.2 3.3 0 4.9"/></svg>
+            <h3>Separate sign-ins</h3>
+            <p>Each site keeps its own cookies and storage, so two accounts never mix, and removing a site signs it out completely.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7.8c4.9 3 10 4.4 15.3 4.6.4 11.4-4.5 22.4-15.3 27.8C13.2 34.8 8.3 23.8 8.7 12.4 14 12.2 19.1 10.8 24 7.8Z"/><path class="accent" d="M17.4 24.6c2 1.7 3.8 3.6 5.4 5.6 2.9-4.7 6.3-8.9 10.1-12.6"/></svg>
+            <h3>Locked down by default</h3>
+            <p>Websites run sandboxed with no way into the app. Camera and microphone only after you say yes. No accounts, ads or tracking.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9.5 31.2c2.8-8.3 8.4-13.9 16.8-16.7"/><path d="M25.8 9.6c4.3 1.4 8.4 3.6 12.3 6.7-2.9 4.1-6.1 7.8-9.6 11.1-2.7-3.1-4.7-6.5-6-10.2"/><path class="accent" d="M9.1 38.9c4.2-.4 8.2-1.5 12-3.3"/></svg>
+            <h3>Warm, calm design</h3>
+            <p>Paper and ink, moss and clay, a soft serif. Light and dark themes follow your system, with no glowing gradients.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="steps wrap" aria-labelledby="steps-title">
+        <h2 id="steps-title">Three steps</h2>
+        <ol>
+          <li><span class="n">1</span><p><strong>Type an address</strong>, like <code>web.whatsapp.com</code>.</p></li>
+          <li><span class="n">2</span><p><strong>Give it a name</strong>, or keep the one WebDock picks.</p></li>
+          <li><span class="n">3</span><p><strong>Open it</strong> from WebDock, your menu, or your home screen.</p></li>
+        </ol>
+        <figure class="steps-shot">
+          <img src="screenshots/remove.png" width="900" height="820" loading="lazy"
+            alt="Removing a site in WebDock: the row asks to confirm, with Keep it and Remove buttons." />
+          <figcaption>Removing a site asks first, right in its row.</figcaption>
+        </figure>
+      </section>
+
+      <section class="download wrap" id="download" aria-labelledby="download-title">
+        <h2 id="download-title">Download</h2>
+        <p class="section-lede">Version {{version}}. Free, with no sign-up. <a href="{{release_url}}">Release notes and checksums</a></p>
+
+        <ul class="platforms">
+          <li class="platform" data-os="windows">
+            <h3>Windows</h3>
+            <p class="req">Windows 10 or 11, 64-bit</p>
+            <a class="button" href="{{windows_url}}" data-asset="windows">Download installer<span class="size">{{windows_size}}</span></a>
+            <details>
+              <summary>First launch</summary>
+              <p>If Windows SmartScreen says it protected your PC, click <strong>More info</strong>, then <strong>Run anyway</strong>. WebDock isn't signed with a paid certificate yet.</p>
+            </details>
+          </li>
+          <li class="platform" data-os="mac">
+            <h3>macOS</h3>
+            <p class="req">macOS 11 or newer · M1 and later, or Intel</p>
+            <a class="button" href="{{mac_arm_url}}" data-asset="mac-arm">Apple Silicon<span class="size">{{mac_arm_size}}</span></a>
+            <a class="button quiet" href="{{mac_x64_url}}" data-asset="mac-x64">Intel Mac<span class="size">{{mac_x64_size}}</span></a>
+            <details>
+              <summary>First launch</summary>
+              <p>Drag WebDock to Applications. The first time, macOS will block it: open <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>.</p>
+            </details>
+          </li>
+          <li class="platform" data-os="linux">
+            <h3>Linux</h3>
+            <p class="req">Debian or Ubuntu, x86-64</p>
+            <a class="button" href="{{linux_url}}" data-asset="linux">Download .deb<span class="size">{{linux_size}}</span></a>
+            <details>
+              <summary>Install</summary>
+              <p>In the folder you saved it to:</p>
+              <pre><code>sudo apt install ./{{linux_name}}</code></pre>
+            </details>
+          </li>
+          <li class="platform" data-os="android">
+            <h3>Android</h3>
+            <p class="req">Android 8 or newer</p>
+            <a class="button" href="{{android_url}}" data-asset="android">Download APK<span class="size">{{android_size}}</span></a>
+            <details>
+              <summary>Install</summary>
+              <p>Open the file on your phone and allow installing from your browser when Android asks. Tap ⋮ next to a site to add it to your home screen.</p>
+            </details>
+          </li>
+        </ul>
+        <p class="note" id="ios-note" hidden>WebDock isn't available for iPhone or iPad yet. On those, Safari's <strong>Share → Add to Home Screen</strong> does something similar.</p>
+      </section>
+
+      <section class="open wrap" aria-labelledby="open-title">
+        <div>
+          <h2 id="open-title">Open source, and yours</h2>
+          <p>
+            WebDock is MIT licensed. There's no server and no account; your list of sites stays on your device.
+            Read how it's built, check its security design, or suggest an improvement on GitHub.
+          </p>
+        </div>
+        <div class="open-links">
+          <a class="button quiet" href="https://github.com/mevinuu08/webdock">View the source</a>
+          <a class="button quiet" href="https://github.com/mevinuu08/webdock/issues/new">Report a problem</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-inner">
+        <p>WebDock · MIT licence · made by <a href="https://github.com/mevinuu08">mevinuu08</a></p>
+        <p><a href="https://github.com/mevinuu08/webdock/releases">All releases</a> · <a href="https://github.com/mevinuu08/webdock#security-design">Security design</a></p>
+      </div>
+    </footer>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
