@@ -585,35 +585,48 @@ pre code {
   gap: 0.4rem 0.75rem;
 }
 
+.partner,
 .foot .partner {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.2rem 0.75rem 0.2rem 0.55rem;
-  border: 1px solid var(--line);
+  gap: 0.55rem;
+  padding: 0.45rem 1.05rem 0.45rem 0.8rem;
   border-radius: 999px;
-  background: var(--sheet);
-  color: var(--ink-soft);
+  background: var(--clay);
+  color: light-dark(#fff8ef, #1c1915);
   text-decoration: none;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  box-shadow: 0 10px 22px -14px var(--shadow);
+  transition: background-color 160ms ease, transform 160ms ease;
 }
 
+.partner:hover,
 .foot .partner:hover {
-  border-color: var(--moss);
-  color: var(--ink);
+  background: light-dark(#8f4826, #e39a70);
+  transform: translateY(-1px);
 }
 
-.foot .partner strong {
+.partner strong {
   font-family: var(--serif);
-  font-weight: 600;
-  color: var(--ink);
+  font-weight: 650;
+  font-size: 1.05em;
 }
 
 .partner-dot {
-  width: 0.55rem;
-  height: 0.55rem;
+  width: 0.6rem;
+  height: 0.6rem;
   border-radius: 50%;
-  background: var(--clay);
+  background: currentColor;
+  opacity: 0.85;
+}
+
+.partner-hero {
+  margin-bottom: 1.1rem;
+}
+
+.foot .credits span {
+  color: var(--muted);
 }
 
 /* ---- Small screens ---- */
