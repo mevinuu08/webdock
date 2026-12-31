@@ -286,4 +286,10 @@ Release builds are signed only when `WEBDOCK_KEYSTORE` and
 an independent static analysis of another web-app manager, written while
 designing WebDock. WebDock shares no code with it.
 
+## Licence
+
+WebDock is under the [MIT licence](LICENSE). The bundled fonts in `src/fonts/`
+(Fraunces and Instrument Sans) are under the SIL Open Font License 1.1; see the
+`OFL-*.txt` files there.
+
 [Back to top](#readme)
